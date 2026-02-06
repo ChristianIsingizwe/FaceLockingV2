@@ -26,11 +26,6 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
-try:
-    import mediapipe as mp
-except Exception as e:
-    mp = None
-    _MP_IMPORT_ERROR = e
 
 from .haar_5pt import align_face_5pt
 
@@ -171,16 +166,16 @@ class HaarFaceMesh5pt:
         if self.face_cascade.empty():
             raise RuntimeError("Failed to load Haar cascade")
 
-        if mp is None:
-            raise RuntimeError(f"mediapipe import failed: {_MP_IMPORT_ERROR}")
+        if self.face_cascade.empty():
+            raise RuntimeError("Failed to load Haar cascade")
 
-        self.mesh = mp.solutions.face_mesh.FaceMesh(
-            static_image_mode=False,
-            max_num_faces=1,
-            refine_landmarks=True,
-            min_detection_confidence=0.5,
-            min_tracking_confidence=0.5,
-        )
+        from .mp_wrapper import MPFaceWrapper
+        self.mesh = MPFaceWrapper(max_faces=1)
+        self.IDXS = [33, 263, 1, 61, 291]
+
+    def process_roi(self, rgb_roi: np.ndarray):
+        """Helper to process a specific ROI, exposed for locking.py"""
+        return self.mesh.process(rgb_roi)
 
         self.IDXS = [33, 263, 1, 61, 291]
 

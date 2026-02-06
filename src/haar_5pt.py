@@ -160,19 +160,11 @@ class Haar5ptDetector:
         if self.face_cascade.empty():
             raise RuntimeError(f"Failed to load Haar cascade: {haar_xml}")
 
-        if mp is None:
-            raise RuntimeError(
-                f"mediapipe import failed: {_MP_IMPORT_ERROR}\n"
-                f"Install: pip install mediapipe==0.10.21"
-            )
-
-        self.mp_face_mesh = mp.solutions.face_mesh.FaceMesh(
-            static_image_mode=False,
-            max_num_faces=1,
-            refine_landmarks=True,
-            min_detection_confidence=0.5,
-            min_tracking_confidence=0.5,
-        )
+        from .mp_wrapper import MPFaceWrapper
+        try:
+            self.mp_face_mesh = MPFaceWrapper(max_faces=1)
+        except Exception as e:
+            raise RuntimeError(f"Failed to init MPFaceWrapper: {e}")
 
         self.IDXS = [33, 263, 1, 61, 291]
         self._prev_box: Optional[np.ndarray] = None

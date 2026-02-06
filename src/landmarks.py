@@ -24,13 +24,11 @@ def main():
     if face.empty():
         raise RuntimeError(f"Failed to load cascade: {cascade_path}")
     # FaceMesh
-    fm = mp.solutions.face_mesh.FaceMesh(
-        static_image_mode=False,
-        max_num_faces=1,
-        refine_landmarks=True,
-        min_detection_confidence=0.5,
-        min_tracking_confidence=0.5,
-    )
+    from .mp_wrapper import MPFaceWrapper
+    try:
+        fm = MPFaceWrapper(max_faces=1)
+    except Exception as e:
+        raise RuntimeError(f"Failed to init MPFaceWrapper: {e}")
 
     cap = cv2.VideoCapture(0)
     if not cap.isOpened():
