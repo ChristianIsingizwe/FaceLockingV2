@@ -1,15 +1,12 @@
 venv
 
 # Data
-data/enroll/
-data/debug_aligned/
-data/db/
-data/history/
+data/
 
-# Models (optional, if you don't want to track large files)
-models/*.onnx
+# Models
+models/
 
 # Python
 __pycache__/
 *.py[cod]
-models/arcface.onnx
+
